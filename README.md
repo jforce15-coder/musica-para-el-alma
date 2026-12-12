@@ -11,6 +11,10 @@ y vas sumando capas y dirigiéndolas con la voz, como un director, hasta tener l
 ## Qué hay aquí
 
 - `docs/spec-modo-director.md`: el plan (Problema · Solución · Historias · Tickets) y lo que falta decidir.
+- `src/index.html` y sus módulos (`ordenes.js`, `notas.js`, `sintes.js`, `motor.js`, `app.js`): el **Modo Director**
+  (T1 bucle de voz, T2 del tarareo a notas, T3 órdenes de director sin IA y la escalera de notas). Ábrelo en el navegador;
+  sin micrófono, «Simular voz» canta una frase tarareada.
+- `pruebas/director.test.js`: las pruebas del intérprete de órdenes y de la cuantización (`node pruebas/director.test.js`).
 - `prototipo/banco-musica.html`: el primer prototipo, que suena con Web Audio. Trae Crear, Ideas (3 caminos y
   «Volver a la original»), Aprender (notas que caen) y Combinado (afinador). Ábrelo en el navegador.
 
