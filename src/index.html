@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Música · Modo Director</title>
+<!-- Música para el Alma · Modo Director (T1 bucle de voz, T2 de la voz a las notas, T3 órdenes sin IA, escalera de notas).
+     Una sola pantalla con la forma del banco de prueba del Hub: arriba la escena (el Director) y abajo el dock con sus
+     pestañas Director · Capas · Ayuda. Sin bibliotecas ni sonidos descargados: todo se sintetiza con Web Audio. -->
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="banco" data-una-pantalla>
+  <header class="cab">
+    <h1 id="titulo">Música · Modo Director</h1>
+    <button type="button" class="chico" id="ayuda-abrir">Qué es y cómo probar</button>
+  </header>
+
+  <section class="escena" id="escena" aria-label="Director">
+    <div class="estado">
+      <span id="tempo">90 pulsos · 2 compases</span>
+      <span class="pulsos" id="pulsos" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </div>
+    <ol class="capas" id="capas" aria-label="Capas"></ol>
+    <p class="aviso" id="aviso" aria-live="polite">Toca «Canta» y tararea una frase corta, o toca «Simular voz».</p>
+    <div class="escalera" id="escalera" role="group" aria-label="Escalera de notas"></div>
+    <div class="mando">
+      <button type="button" class="canta" id="canta"><span class="aro" id="aro"></span><b id="canta-txt">Canta</b></button>
+      <button type="button" class="redondo" id="simular"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h2l2-5 3 10 3-8 2 3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Simular voz</button>
+      <button type="button" class="redondo" id="seguir" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="2" fill="currentColor"/></svg><span>Parar</span></button>
+    </div>
+    <form class="orden" id="orden" autocomplete="off">
+      <input id="frase" type="text" enterkeyhint="send" aria-label="Orden de director" placeholder="Dile: «más suave», «staccato»…">
+      <button type="button" class="dilo" id="dilo" aria-label="Decir la orden con la voz" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3" fill="currentColor"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button>
+      <button type="submit" class="dirigir">Dirigir</button>
+    </form>
+    <div class="cuenta" id="cuenta" aria-live="assertive"></div>
+  </section>
+
+  <section class="dock" id="dock" aria-label="Opciones">
+    <div class="tabs" role="tablist" aria-label="Pestañas">
+      <button type="button" role="tab" aria-selected="true" aria-controls="t-director" data-tab="t-director">Director</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-capas" data-tab="t-capas">Capas</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="t-ayuda" data-tab="t-ayuda">Ayuda</button>
+    </div>
+    <div class="fila on" id="t-director" role="tabpanel" aria-label="Director">
+      <span class="etq">Cantar</span>
+      <button type="button" class="op" data-acc="simular">Simular voz<small>frase tarareada</small></button>
+      <button type="button" class="op" data-acc="canta">Canta<small>con el micrófono</small></button>
+      <button type="button" class="op" data-acc="seguir">Parar<small>o seguir</small></button>
+      <span class="etq">Compases</span>
+      <button type="button" class="op" data-compases="1" aria-pressed="false">1</button>
+      <button type="button" class="op" data-compases="2" aria-pressed="true">2</button>
+      <button type="button" class="op" data-compases="4" aria-pressed="false">4</button>
+      <span class="etq">Tempo</span>
+      <button type="button" class="op" data-bpm="70" aria-pressed="false">70</button>
+      <button type="button" class="op" data-bpm="90" aria-pressed="true">90</button>
+      <button type="button" class="op" data-bpm="110" aria-pressed="false">110</button>
+      <span class="etq">Nueva capa</span>
+      <span class="insts" id="insts"></span>
+    </div>
+    <div class="fila" id="t-capas" role="tabpanel" aria-label="Capas">
+      <span class="etq">Capa</span>
+      <span class="elegir" id="elegir"></span>
+      <span class="etq">Órdenes</span>
+      <button type="button" class="op" data-frase="más suave">Más suave</button>
+      <button type="button" class="op" data-frase="staccato">Staccato</button>
+      <button type="button" class="op" data-frase="una octava más arriba">Una octava más arriba</button>
+      <button type="button" class="op" data-frase="lo mismo al revés">Lo mismo al revés</button>
+      <button type="button" class="op" data-frase="que suene como chelo pizzicato">Como chelo pizzicato</button>
+      <button type="button" class="op" data-frase="la mitad de rápido">La mitad de rápido</button>
+      <button type="button" class="op" data-frase="el doble de rápido">El doble de rápido</button>
+      <button type="button" class="op" data-frase="solo esta capa">Solo esta</button>
+      <button type="button" class="op" data-frase="que suenen todas">Todas</button>
+      <button type="button" class="op" data-acc="borrar">Borrar capa</button>
+    </div>
+    <div class="fila" id="t-ayuda" role="tabpanel" aria-label="Ayuda">
+      <span class="etq">Ayuda</span>
+      <button type="button" class="op" data-acc="ayuda">Cómo probar</button>
+      <button type="button" class="op" data-acc="lista">Qué órdenes entiende</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="ayuda">
+  <h2>Qué es y cómo probar</h2>
+  <p>El Modo Director: cantas una frase, queda en bucle y la diriges con palabras, como un director con su orquesta.</p>
+  <p>1. Toca «Simular voz» (aquí el micrófono está bloqueado): suena la cuenta de 4 clics y una frase tarareada que queda en bucle, sin salto en la vuelta.</p>
+  <p>2. Escribe una orden abajo y toca «Dirigir»: se aplica en la siguiente vuelta y la franja de la capa muestra la última orden.</p>
+  <p>3. Toca «Simular voz» otra vez para sumar otra capa (cada vez es otra frase) y dirige cada una.</p>
+  <p>4. La escalera de colores: cada zona es una nota que siempre suena bien. Tócala o desliza el dedo; se ilumina siguiendo la voz y la capa elegida.</p>
+  <h2>Qué órdenes entiende</h2>
+  <p>Instrumento: «que suene como piano», chelo, violín, trompeta, flauta, kalimba, bajo, órgano, voz o «mi grabación».</p>
+  <p>Articulación: staccato, legato, pizzicato. Volumen: «más suave», «más fuerte».</p>
+  <p>Octava: «una octava más arriba», «más abajo». «Lo mismo al revés». «La mitad de rápido», «el doble de rápido».</p>
+  <p>Capas: «calla la capa 2», «calla el chelo», «solo el piano», «que suenen todas», «que vuelva el bajo», «todos menos el bajo».</p>
+  <button type="button" class="chico" id="ayuda-cerrar">Entendido</button>
+</dialog>
+
+<script src="ordenes.js"></script>
+<script src="notas.js"></script>
+<script src="sintes.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
